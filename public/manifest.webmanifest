@@ -1,0 +1,33 @@
+{
+  "name": "Tact — 高速・高機能タスク管理",
+  "short_name": "Tact",
+  "description": "軽量で直感的なレスポンスと、リスト・カンバン・カレンダー・コマンドパレット・ポモドーロタイマーを備えたモダンなタスク管理アプリ。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#17191c",
+  "background_color": "#f7f7f4",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

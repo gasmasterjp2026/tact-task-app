@@ -56,6 +56,7 @@ const ui = {
 
 const undoStack = [];
 let toastTimer = null;
+let deferredInstallPrompt = null;
 
 // ---------- Helpers ----------
 function esc(value) {
@@ -685,6 +686,13 @@ function render() {
             <div class="progress-fill" style="width:${completionPct}%"></div>
           </div>
         </div>
+        ${
+          deferredInstallPrompt
+            ? `<button class="btn btn-outline btn-sm" type="button" id="install-app-btn" data-action="install-app" style="width:100%;">
+                ${icons.download} アプリをインストール
+              </button>`
+            : ''
+        }
         <div class="sidebar-footer-actions">
           <button class="btn btn-ghost btn-sm" type="button" id="export-btn" data-action="export-json" title="JSONで書き出し">
             ${icons.download} 書き出し
@@ -1659,6 +1667,18 @@ document.addEventListener('click', (e) => {
     case 'undo':
       performUndo();
       break;
+    case 'install-app':
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then((choice) => {
+          if (choice.outcome === 'accepted') {
+            showToast('Tact をインストールしています…');
+          }
+          deferredInstallPrompt = null;
+          render();
+        });
+      }
+      break;
     default:
       break;
   }
@@ -1950,6 +1970,27 @@ document.addEventListener('keydown', (e) => {
     render();
   }
 });
+
+// PWA install prompt & Service Worker registration
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  render();
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  render();
+  showToast('Tact をインストールしました！');
+});
+
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((err) => {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
 
 // Initial render
 saveTheme(theme);
