@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tact-pwa-v1';
+const CACHE_NAME = 'tact-pwa-v2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -25,6 +25,18 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      if (clients.length > 0) {
+        return clients[0].focus();
+      }
+      return self.clients.openWindow('./');
+    })
+  );
+});
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
@@ -32,7 +44,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Navigation requests: network first so updates arrive quickly, fallback to cached shell
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
@@ -48,7 +59,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets: cache first with background update (stale-while-revalidate)
   event.respondWith(
     caches.match(request).then((cached) => {
       const networkFetch = fetch(request)
