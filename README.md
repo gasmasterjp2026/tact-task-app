@@ -21,7 +21,14 @@ npm run dev
 npm run build
 ```
 
-## Cloudflare Pages デプロイ設定
+## GitHub Pages 自動デプロイ
+
+`main` ブランチへ push すると、`.github/workflows/deploy.yml` によって自動でビルド＆公開されます。
+
+- 公開URL: `https://gasmasterjp2026.github.io/tact-task-app/`
+- 設定: リポジトリの **Settings → Pages → Source** を **GitHub Actions** に設定
+
+## Cloudflare Pages デプロイ設定（任意）
 
 - **Framework preset**: Vite
 - **Build command**: `npm run build`
